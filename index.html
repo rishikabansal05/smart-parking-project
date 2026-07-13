@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Parking Prediction</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            color: black;
+            padding: 30px;
+            border-radius: 15px;
+            width: 300px;
+            margin: 80px auto;
+            box-shadow: 0px 5px 20px rgba(0,0,0,0.3);
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        #result {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>🚗 Smart Parking Prediction System</h2>
+
+        <input type="number" id="hour" placeholder="Hour (0-23)">
+        <input type="number" id="day" placeholder="Day (0=Mon)">
+        <input type="number" id="occupied" placeholder="Occupied Slots">
+        <input type="number" id="entry" placeholder="Entry Count">
+        <input type="number" id="exit" placeholder="Exit Count">
+
+        <button onclick="predict()">Predict</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function predict() {
+            const data = {
+                hour: parseInt(document.getElementById("hour").value),
+                day: parseInt(document.getElementById("day").value),
+                occupied_slots: parseInt(document.getElementById("occupied").value),
+                entry: parseInt(document.getElementById("entry").value),
+                exit: parseInt(document.getElementById("exit").value)
+            };
+
+            fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                let res = document.getElementById("result");
+
+if(result.prediction === "FULL") {
+    res.innerText = "🚫 Parking FULL";
+    res.style.color = "red";
+} else {
+    res.innerText = "✅ Parking AVAILABLE";
+    res.style.color = "green";
+}
+            })
+            .catch(error => {
+                document.getElementById("result").innerText =
+                    "Error connecting to server";
+            });
+        }
+    </script>
+
+</body>
+</html>
